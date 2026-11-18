@@ -2,7 +2,7 @@ from huggingface_hub import snapshot_download
 from datasets import load_dataset
 import json
 
-MODEL_ID = "Qwen/Qwen3-8B"
+MODEL_ID = "Qwen/Qwen3-8B-Base"
 DATASET_ID = "roneneldan/TinyStories"
 
 if True:
