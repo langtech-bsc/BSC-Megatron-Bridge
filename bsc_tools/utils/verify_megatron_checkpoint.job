@@ -1,0 +1,41 @@
+#!/bin/bash
+#SBATCH -D .
+#SBATCH -A bsc88
+#SBATCH -q acc_debug
+############# Obligatorias #######################
+#SBATCH --time=0-02:00:00               # Consultar batchlim para entender los límites de las particiones. 
+################# HOST ###########################
+#SBATCH --nodes=1                       # Número de nodos
+#SBATCH --ntasks=1                      # Número de tareas MPI totales
+#SBATCH --ntasks-per-node=1             # Número de tareas MPI por nodo
+#SBATCH --cpus-per-task=80              # Número de cores por tarea. Threads. $SLURM_CPUS_PER_TASK
+#SBATCH --gres=gpu:1
+################ Logging #########################
+#SBATCH --job-name=verify_megatron_checkpoint
+#SBATCH --verbose
+#SBATCH --output=/gpfs/scratch/bsc88/bsc082280/outputs/logs/%x/%j_%x.log
+################ Job notifications #########################
+#SBATCH --mail-type=none
+#SBATCH --mail-user=federico.costa@bsc.es
+
+date +%Y-%m-%d_%H:%M:%S
+
+USER_NAME="$(whoami)"
+HF_MODEL_ID="Qwen/Qwen3-8B-Base"
+MEGATRON_CHECKPOINT="/gpfs/scratch/bsc88/copla/checkpoints/megatron-bridge/converted_checkpoints/hf_to_megatron/Qwen/Qwen3-8B-Base/49e3418fbbbca6ecbdf9608b4d22e5a407081db4"
+ENV_ACTIVATION_SCRIPT="/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge/bsc_tools/environments/activate_megatron_bridge.sh"
+BRIDGE_ROOT="/gpfs/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge"
+
+cd "${BRIDGE_ROOT}"
+
+source "${ENV_ACTIVATION_SCRIPT}"
+
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+
+srun python \
+    bsc_tools/utils/verify_megatron_checkpoint.py \
+    --hf-model-id "$HF_MODEL_ID" \
+    --megatron-checkpoint "$MEGATRON_CHECKPOINT" \
+
+date +%Y-%m-%d_%H:%M:%S
