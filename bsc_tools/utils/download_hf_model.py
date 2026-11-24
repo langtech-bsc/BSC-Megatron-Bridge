@@ -72,6 +72,42 @@ def resolve_hf_revision(
     }
 
 
+def update_hf_main_ref(
+    snapshot_path: Path,
+    commit_sha: str,
+    revision: str | None,
+) -> Path | None:
+    """Update the local main reference for a downloaded main revision."""
+
+    if revision not in (None, "main"):
+        console.print(
+            "[yellow]Skipping refs/main update: "
+            "the requested revision is not main.[/yellow]"
+        )
+        return None
+
+    # Resolve the repository cache directory from the snapshot path.
+    repo_cache_dir = snapshot_path.parent.parent
+
+    refs_dir = repo_cache_dir / "refs"
+    refs_dir.mkdir(parents=True, exist_ok=True)
+
+    main_ref_path = refs_dir / "main"
+
+    # Point main to the exact commit downloaded by this script.
+    main_ref_path.write_text(
+        f"{commit_sha}\n",
+        encoding="utf-8",
+    )
+
+    console.print(
+        f"[green]Updated Hugging Face main reference: "
+        f"{main_ref_path} -> {commit_sha}[/green]"
+    )
+
+    return main_ref_path
+
+
 def get_model_metadata(snapshot_path: Path) -> dict:
     """Read relevant model configuration metadata from a local snapshot."""
 
@@ -139,6 +175,13 @@ def main(
     ).resolve()
 
     console.print(f"[green]Model downloaded: {snapshot_path}[/green]")
+
+    # Update the local main reference when downloading the default revision.
+    main_ref_path = update_hf_main_ref(
+        snapshot_path=snapshot_path,
+        commit_sha=commit_sha,
+        revision=revision,
+    )
 
     # Read metadata directly from the downloaded snapshot.
     model_metadata = get_model_metadata(snapshot_path)
