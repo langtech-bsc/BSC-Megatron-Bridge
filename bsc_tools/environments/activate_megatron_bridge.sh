@@ -82,8 +82,10 @@ export CUDA_VERSION="13.2"
 export HF_HOME="${HF_CACHE}"
 export HF_DATASETS_CACHE="${HF_CACHE}"
 export HUGGINGFACE_HUB_CACHE="${HF_CACHE}"
+export HF_HUB_CACHE="${HF_CACHE}"
 
 export TRANSFORMERS_OFFLINE=1
+export HF_HUB_OFFLINE=1
 
 export WANDB_MODE=offline
 
