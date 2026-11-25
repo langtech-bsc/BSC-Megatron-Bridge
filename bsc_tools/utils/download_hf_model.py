@@ -96,7 +96,7 @@ def update_hf_main_ref(
 
     # Point main to the exact commit downloaded by this script.
     main_ref_path.write_text(
-        f"{commit_sha}\n",
+        f"{commit_sha}",
         encoding="utf-8",
     )
 

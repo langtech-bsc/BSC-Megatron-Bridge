@@ -19,20 +19,21 @@
 # Data configuration
 dataset:
   blend:
-  - - /home/bsc/bsc082280/data/roneneldan_TinyStories/tokenized_data/Qwen/Qwen3-8B/tinystories_text_document
+  - - /gpfs/scratch/bsc88/bsc082280/data_dump/toy_latamgpt-corpus_mx_20260914_jsonl_tokenized/${oc.env:HF_MODEL_ID}/corpus_mx_20260914_jsonl_tokenized_text_document
   - - 1.0
   seq_length: 2048
-  split: 95,4,1
-  data_parallel_size: 1
+  split: 90,10,0
+  data_parallel_size: 4
+  random_seed: 1234 # Important for splits to be consistent across experiments
 
 # Tokenizer configuration
 tokenizer:
-  tokenizer_model: Qwen/Qwen3-8B
+  tokenizer_model: ${oc.env:HF_MODEL_ID}
 
 # Model configuration
 # Note: seq_length must match dataset.seq_length
 model:
-  hf_model_id: "Qwen/Qwen3-8B"
+  hf_model_id: ${oc.env:HF_MODEL_ID}
   seq_length: 2048
   tensor_model_parallel_size: 4
   pipeline_model_parallel_size: 1
@@ -42,35 +43,38 @@ model:
 train:
   train_iters: 1000
   micro_batch_size: 2
-  global_batch_size: 32
+  global_batch_size: 16
 
 # Validation configuration
 validation:
-  eval_iters: 5
-  eval_interval: 1000
+  eval_iters: 10
+  eval_interval: 100
 
 # Optimizer configuration
 optimizer:
   lr: 0.0003
   min_lr: 0.00003
   weight_decay: 0.1
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_eps: 1.0e-8
 
 # Learning rate scheduler
 scheduler:
-  lr_warmup_iters: 2
+  lr_warmup_iters: 50
   lr_decay_style: cosine
 
 # Checkpoint configuration
 checkpoint:
-  #load: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/${oc.env:EXPERIMENT_DATETIME}/checkpoints" # Directory containing a model checkpoint
-  #load_optim: True # Do not load optimizer when loading checkpoint
-  save: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/${oc.env:EXPERIMENT_DATETIME}/checkpoints" # Directory to save checkpoints
-  save_interval: 10000
+  pretrained_checkpoint: null # Directory containing a pretrained model checkpoint for finetuning.
+  load: null # Directory containing a model checkpoint
+  load_optim: False # Do not load optimizer when loading checkpoint
+  save: "/gpfs/scratch/bsc88/copla/checkpoints/megatron-bridge/trained_checkpoints/${oc.env:HF_MODEL_ID}/${oc.env:EXPERIMENT_DATETIME}" # Directory to save checkpoints
+  save_interval: 250 # Number of iterations between persistent checkpoint saves.
   also_save_hf_checkpoint: False # export an additional HuggingFace artifact alongside each Megatron checkpoint
-  #pretrained_checkpoint: /home/bsc/bsc082280/sym_folders/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/converted_checkpoints/hf_to_megatron/Qwen/Qwen3-8B/iter_0000000 # Directory containing a pretrained model checkpoint for finetuning.
   ckpt_format: 'torch_dist' # 'torch', 'torch_dist', 'torch_dcp', 'fsdp_dtensor'
-  #ckpt_convert_save: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/${oc.env:EXPERIMENT_DATETIME}/converted_checkpoints" # Save directory for converted checkpoint.
-  #hf_source_path: ? 
+  ckpt_convert_save: null # Save directory for converted checkpoint.
+  hf_source_path: null 
 
 # Logging
 logger:
@@ -80,10 +84,9 @@ logger:
   log_timers_to_tensorboard: True
   tensorboard_dir: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/tensorboard"
   wandb_save_dir: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/wandb"
-  wandb_project: megatron-experiments  # Uncomment to enable W&B logging
-  wandb_exp_name: qwen3-8B-pretrain
-  save_config_filepath: "/gpfs/scratch/bsc88/bsc082280/outputs/megatron-bridge/${oc.env:EXPERIMENT_DATETIME}/config.yaml"
-  
+  wandb_project: copla-megatron-experiments  # Uncomment to enable W&B logging
+  #wandb_exp_name: qwen3-8B-pretrain
+  save_config_filepath: "/gpfs/scratch/bsc88/copla/checkpoints/megatron-bridge/trained_checkpoints/${oc.env:HF_MODEL_ID}/${oc.env:EXPERIMENT_DATETIME}/config.yaml"
 
 # Random seed
 rng:

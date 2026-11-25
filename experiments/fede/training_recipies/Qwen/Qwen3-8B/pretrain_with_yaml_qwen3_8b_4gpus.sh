@@ -33,11 +33,11 @@
 #SBATCH --wait-all-nodes=1
 #SBATCH --exclusive
 ################ Logging #########################
-#SBATCH --job-name=qwen3_8b_4gpus
+#SBATCH --job-name=pretrain_qwen3_8b_4gpus
 #SBATCH --verbose
-#SBATCH --output=/gpfs/scratch/bsc88/bsc082280/outputs/logs/%x/%j.txt
+#SBATCH --output=/gpfs/scratch/bsc88/bsc082280/outputs/logs/%x/%j_%x.txt
 ################ Job notifications #########################
-#SBATCH --mail-type=none
+#SBATCH --mail-type=all
 #SBATCH --mail-user=federico.costa@bsc.es
 
 ###############################################################################
@@ -48,12 +48,13 @@
 
 # IMPORTANT: You should change these variables to adapt the script to your needs
 
-USER_NAME="bsc082280"
+USER_NAME="$(whoami)"
+HF_MODEL_ID="Qwen/Qwen3-8B"
 ENV_ACTIVATION_SCRIPT="/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge/bsc_tools/environments/activate_megatron_bridge.sh"
 BRIDGE_ROOT="/gpfs/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge"
-TRAINING_RECIPE_PATH="${BRIDGE_ROOT}/experiments/fede/training_recipies/02_pretrain_with_yaml_qwen3_8b_4gpus.py"
-CONFIG_FILE_PATH="${BRIDGE_ROOT}/experiments/fede/experiments_configs/qwen3_8b_pretrain_4gpus.yaml"
-JOB_NAME="qwen3_8b_4gpus"
+TRAINING_RECIPE_PATH="${BRIDGE_ROOT}/experiments/fede/training_recipies/${HF_MODEL_ID}/pretrain_with_yaml_qwen3_8b_4gpus.py"
+CONFIG_FILE_PATH="${BRIDGE_ROOT}/experiments/fede/experiments_configs/${HF_MODEL_ID}/qwen3_8b_pretrain_4gpus.yaml"
+JOB_NAME="pretrain_qwen3_8b_4gpus"
 OUTPUT_LOG_PATH="/home/bsc/${USER_NAME}/outputs/logs/$(date +%Y-%m-%d_%H-%M-%S)_${JOB_NAME}.txt"
 
 ###############################################################################
@@ -83,6 +84,7 @@ export NPROC_PER_NODE
 export NNODES
 export TRAINING_RECIPE_PATH
 export CONFIG_FILE_PATH
+export HF_MODEL_ID
 
 source "${ENV_ACTIVATION_SCRIPT}"
 cd "${BRIDGE_ROOT}"

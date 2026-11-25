@@ -1,11 +1,13 @@
 #!/bin/bash
 
+date +%Y-%m-%d_%H:%M:%S
+
 USER_NAME="$(whoami)"
 ENV_ACTIVATION_SCRIPT="/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge/bsc_tools/environments/activate_megatron_bridge.sh"
 BRIDGE_ROOT="/gpfs/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge"
-MODEL_ID="Qwen/Qwen3-8B-Base"
-JSONL_DATA="/gpfs/scratch/bsc88/bsc082280/data_dump/latamgpt-corpus_mx_20260914_jsonl"
-OUTPUT_FOLDER="/gpfs/scratch/bsc88/bsc082280/data_dump/latamgpt-corpus_mx_20260914_jsonl_tokenized/Qwen/Qwen3-8B-Base"
+MODEL_ID="Qwen/Qwen3-0.6B"
+JSONL_DATA="/gpfs/scratch/bsc88/bsc082280/data_dump/toy_latamgpt-corpus_mx_20260914_jsonl"
+OUTPUT_FOLDER="/gpfs/scratch/bsc88/bsc082280/data_dump/toy_latamgpt-corpus_mx_20260914_jsonl_tokenized/${MODEL_ID}"
 OUTPUT_PREFIX="corpus_mx_20260914_jsonl_tokenized"
 
 mkdir -p "${OUTPUT_FOLDER}"
@@ -27,3 +29,5 @@ python tools/preprocess_data.py \
     --append-eod \
 
 cd "${BRIDGE_ROOT}"
+
+date +%Y-%m-%d_%H:%M:%S
