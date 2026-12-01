@@ -1,0 +1,40 @@
+#!/bin/bash
+#SBATCH -D .
+#SBATCH -A bsc88
+#SBATCH -q gp_debug
+############# Obligatorias #######################
+#SBATCH --time=0-02:00:00               # Consultar batchlim para entender los límites de las particiones. 
+################# HOST ###########################
+#SBATCH --nodes=1                       # Número de nodos
+#SBATCH --ntasks=1                      # Número de tareas MPI totales
+#SBATCH --ntasks-per-node=1             # Número de tareas MPI por nodo
+#SBATCH --cpus-per-task=112              # Número de cores por tarea. Threads. $SLURM_CPUS_PER_TASK
+#SBATCH --gres=gpu:0
+################ Logging #########################
+#SBATCH --job-name=convert_latamgpt_parquet_to_jsonl
+#SBATCH --verbose
+#SBATCH --output=/gpfs/scratch/bsc88/bsc082280/outputs/logs/%x/%j_%x.log
+################ Job notifications #########################
+#SBATCH --mail-type=none
+#SBATCH --mail-user=federico.costa@bsc.es
+
+date +%Y-%m-%d_%H:%M:%S
+
+USER_NAME="$(whoami)"
+ENV_ACTIVATION_SCRIPT="/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge/bsc_tools/environments/activate_megatron_bridge.sh"
+BRIDGE_ROOT="/gpfs/home/bsc/${USER_NAME}/git_repositories/BSC-Megatron-Bridge"
+INPUT_DIR="/gpfs/projects/bsc88/data/01-raw-collections/latamgpt-corpus_mx_20260914"
+OUTPUT_DIR="/gpfs/scratch/bsc88/bsc082280/data_dump/_toy_latamgpt-corpus_mx_20260914_jsonl"
+
+source "${ENV_ACTIVATION_SCRIPT}"
+
+cd "${BRIDGE_ROOT}"
+
+srun python \
+    bsc_tools/data/convert_latamgpt_parquet_to_jsonl.py \
+    --input-dir "$INPUT_DIR" \
+    --output-dir "$OUTPUT_DIR" \
+    --batch-size 20000 \
+
+date +%Y-%m-%d_%H:%M:%S
+

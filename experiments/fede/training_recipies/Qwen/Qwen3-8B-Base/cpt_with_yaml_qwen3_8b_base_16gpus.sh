@@ -56,6 +56,7 @@ TRAINING_RECIPE_PATH="${BRIDGE_ROOT}/experiments/fede/training_recipies/${HF_MOD
 CONFIG_FILE_PATH="${BRIDGE_ROOT}/experiments/fede/experiments_configs/${HF_MODEL_ID}/qwen3_8b_base_cpt_16gpus.yaml"
 JOB_NAME="cpt_qwen3_8b_base_16gpus"
 OUTPUT_LOG_PATH="/home/bsc/${USER_NAME}/outputs/logs/$(date +%Y-%m-%d_%H-%M-%S)_${JOB_NAME}.txt"
+TMPDIR="/gpfs/scratch/bsc88/${USER_NAME}/tmp"
 
 ###############################################################################
 
@@ -85,7 +86,9 @@ export NNODES
 export TRAINING_RECIPE_PATH
 export CONFIG_FILE_PATH
 export HF_MODEL_ID
+export TMPDIR
 
+mkdir -p "$TMPDIR"
 source "${ENV_ACTIVATION_SCRIPT}"
 cd "${BRIDGE_ROOT}"
 
